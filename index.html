@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management</title>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation Buttons */
+        .nav {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .nav button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            background-color: #333;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav button:hover {
+            background-color: #555;
+        }
+
+        .nav button.active {
+            background-color: #4CAF50;
+        }
+
+        /* Cards */
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background-color: white;
+            border: 1px solid #ddd;
+            padding: 20px 30px;
+            text-align: center;
+            width: 180px;
+        }
+
+        .card h3 {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Search */
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            padding: 8px 12px;
+            width: 300px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        /* Form */
+        .form-box {
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border: 1px solid #ddd;
+        }
+
+        .form-box label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-box input,
+        .form-box select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        /* Buttons */
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+
+        .btn-add:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+            padding: 5px 12px;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+            padding: 5px 12px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background-color: #777;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .success {
+            background-color: lightgreen;
+            border: 1px solid green;
+            padding: 10px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+
+
+        /* Validation styles */
+        input.ng-invalid.ng-dirty {
+            border-color: red;
+        }
+
+        input.ng-valid.ng-dirty {
+            border-color: green;
+        }
+
+
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+
+        footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+
+</head>
+
+<body ng-app="myApp" ng-controller="MainController">
+
+    <!-- Header -->
+    <h1>{{ title | uppercase }}</h1>
+    <p class="subtitle">{{ title | lowercase }}</p>
+
+    <!-- Navigation using ng-click -->
+    <div class="nav">
+        <button ng-click="tab = 'dashboard'" ng-class="{'active': tab == 'dashboard'}">Dashboard</button>
+        <button ng-click="tab = 'students'" ng-class="{'active': tab == 'students'}">Students</button>
+        <button ng-click="tab = 'add'" ng-class="{'active': tab == 'add'}">Add Student</button>
+
+    </div>
+
+    <!-- ========== TAB 1: DASHBOARD ========== -->
+    <div ng-if="tab == 'dashboard'">
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Students</h3>
+                <p>{{ students.length }}</p>
+            </div>
+            <div class="card">
+                <h3>Average Age</h3>
+                <p>{{ getAvgAge() | number:1 }}</p>
+            </div>
+            <div class="card">
+                <h3>Total Fees</h3>
+                <p>{{ getTotalFees() | currency:'₹' }}</p>
+            </div>
+        </div>
+
+        <!-- Department list using ng-repeat -->
+        <h3>Departments:</h3>
+        <ul>
+            <li ng-repeat="dept in departments">
+                {{ dept | uppercase }}
+            </li>
+        </ul>
+
+        <!-- Status message using $timeout -->
+        <div class="success" ng-if="statusMsg">
+            {{ statusMsg }}
+        </div>
+
+    </div>
+
+    <!-- ========== TAB 2: STUDENTS LIST ========== -->
+    <div ng-if="tab == 'students'">
+
+        <!-- Search using filter -->
+        <div class="search-box">
+            <input type="text" placeholder="Search students..." ng-model="search">
+        </div>
+
+        <!-- Table with ng-repeat + filter + orderBy -->
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Age</th>
+                <th>Fees</th>
+                <th>Actions</th>
+            </tr>
+            <tr ng-repeat="s in students | filter:search | orderBy:'name'">
+                <td>{{ s.id }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.email | lowercase }}</td>
+                <td>{{ s.department | uppercase }}</td>
+                <td>{{ s.age }}</td>
+                <td>{{ s.fees | currency:'₹' }}</td>
+                <td>
+                    <button class="btn-edit" ng-click="editStudent($index)">Edit</button>
+                    <button class="btn-delete" ng-click="deleteStudent($index)">Delete</button>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ng-if: no results -->
+        <p ng-if="(students | filter:search).length == 0" style="text-align:center; color:#999; padding:20px;">
+            No students found.
+        </p>
+
+    </div>
+
+    <!-- ========== TAB 3: ADD / EDIT STUDENT ========== -->
+    <div ng-if="tab == 'add'">
+
+        <div class="form-box">
+
+            <h2>{{ editIndex == -1 ? 'Add New Student' : 'Edit Student' }}</h2>
+
+            <form name="studentForm">
+
+                <label>Name</label>
+                <input type="text" name="name" ng-model="formData.name" required>
+                <p class="error" ng-if="studentForm.name.$dirty && studentForm.name.$error.required">
+                    Name is required
+                </p>
+
+                <label>Email</label>
+                <input type="email" name="email" ng-model="formData.email" required>
+                <p class="error" ng-if="studentForm.email.$dirty && studentForm.email.$error.required">
+                    Email is required
+                </p>
+                <p class="error" ng-if="studentForm.email.$dirty && studentForm.email.$error.email">
+                    Invalid email address
+                </p>
+
+                <label>Department</label>
+                <select name="dept" ng-model="formData.department" required>
+                    <option value="">-- Select --</option>
+                    <option ng-repeat="d in departments" value="{{d}}">{{d}}</option>
+                </select>
+
+                <label>Age</label>
+                <input type="number" name="age" ng-model="formData.age" min="16" max="40" required>
+                <p class="error" ng-if="studentForm.age.$dirty && studentForm.age.$error.required">
+                    Age is required
+                </p>
+                <p class="error" ng-if="studentForm.age.$dirty && (studentForm.age.$error.min || studentForm.age.$error.max)">
+                    Age must be between 16 and 40
+                </p>
+
+                <label>Phone</label>
+                <input type="text" name="phone" ng-model="formData.phone" ng-pattern="/^[0-9]{10}$/" required>
+                <p class="error" ng-if="studentForm.phone.$dirty && studentForm.phone.$error.required">
+                    Phone is required
+                </p>
+                <p class="error" ng-if="studentForm.phone.$dirty && studentForm.phone.$error.pattern">
+                    Enter valid 10-digit number
+                </p>
+
+                <label>Fees</label>
+                <input type="number" name="fees" ng-model="formData.fees" required>
+                <p class="error" ng-if="studentForm.fees.$dirty && studentForm.fees.$error.required">
+                    Fees is required
+                </p>
+
+                <button class="btn-add" ng-click="saveStudent()" ng-disabled="studentForm.$invalid">
+                    {{ editIndex == -1 ? 'Add Student' : 'Update Student' }}
+                </button>
+
+                <button class="btn-cancel" ng-click="resetForm()" ng-if="editIndex != -1">
+                    Cancel
+                </button>
+
+            </form>
+
+            <div class="success" ng-if="successMsg">
+                {{ successMsg }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer>
+        <p>Student Management Dashboard | AngularJS 1.8.2</p>
+    </footer>
+
+    <!-- ========== JavaScript ========== -->
+    <script>
+
+        var app = angular.module("myApp", []);
+
+        // Service (Day 4)
+        app.service("StudentService", function () {
+            this.departments = ["BCA", "BSc", "BCom", "BBA", "MCA"];
+        });
+
+        // Factory (Day 4)
+        app.factory("StudentFactory", function () {
+            return {
+                getStudents: function () {
+                    return [
+                        { id: 1, name: "Rahul", email: "Rahul@email.com", department: "BCA", age: 20, phone: "9876543210", fees: 45000 },
+                        { id: 2, name: "Anjana", email: "Anjana@email.com", department: "BSc", age: 21, phone: "9876543211", fees: 38000 },
+                        { id: 3, name: "David", email: "David@email.com", department: "BCom", age: 22, phone: "9876543212", fees: 42000 },
+                        { id: 4, name: "Keerthana", email: "Keerthana@email.com", department: "BBA", age: 19, phone: "9876543213", fees: 50000 },
+                        { id: 5, name: "Rupesh", email: "Rupesh@email.com", department: "MCA", age: 23, phone: "9876543214", fees: 55000 }
+                    ];
+                }
+            };
+        });
+
+        // Main Controller
+        app.controller("MainController", function ($scope, $timeout, StudentService, StudentFactory) {
+
+            $scope.title = "Student Management";
+            $scope.tab = "dashboard";
+
+            // Service usage
+            $scope.departments = StudentService.departments;
+
+            // Factory usage
+            $scope.students = StudentFactory.getStudents();
+
+            // $timeout - Status message (Day 4)
+            $scope.statusMsg = "Loading...";
+            $timeout(function () {
+                $scope.statusMsg = "Dashboard loaded!";
+            }, 1500);
+            $timeout(function () {
+                $scope.statusMsg = "";
+            }, 4000);
+
+            // Dashboard functions
+            $scope.getAvgAge = function () {
+                var total = 0;
+                for (var i = 0; i < $scope.students.length; i++) {
+                    total = total + $scope.students[i].age;
+                }
+                return total / $scope.students.length;
+            };
+
+            $scope.getTotalFees = function () {
+                var total = 0;
+                for (var i = 0; i < $scope.students.length; i++) {
+                    total = total + $scope.students[i].fees;
+                }
+                return total;
+            };
+
+            // CRUD (Day 6)
+            $scope.editIndex = -1;
+            $scope.formData = {};
+
+            // Create / Update
+            $scope.saveStudent = function () {
+                if (!$scope.formData.name) return;
+
+                if ($scope.editIndex == -1) {
+                    var newId = $scope.students.length + 1;
+                    $scope.students.push({
+                        id: newId,
+                        name: $scope.formData.name,
+                        email: $scope.formData.email,
+                        department: $scope.formData.department,
+                        age: $scope.formData.age,
+                        phone: $scope.formData.phone,
+                        fees: $scope.formData.fees
+                    });
+                    $scope.successMsg = "Student added!";
+                } else {
+                    $scope.students[$scope.editIndex].name = $scope.formData.name;
+                    $scope.students[$scope.editIndex].email = $scope.formData.email;
+                    $scope.students[$scope.editIndex].department = $scope.formData.department;
+                    $scope.students[$scope.editIndex].age = $scope.formData.age;
+                    $scope.students[$scope.editIndex].phone = $scope.formData.phone;
+                    $scope.students[$scope.editIndex].fees = $scope.formData.fees;
+                    $scope.successMsg = "Student updated!";
+                    $scope.editIndex = -1;
+                }
+
+                $scope.formData = {};
+
+                $timeout(function () {
+                    $scope.successMsg = "";
+                }, 3000);
+            };
+
+            // Edit
+            $scope.editStudent = function (index) {
+                $scope.editIndex = index;
+                $scope.formData = {
+                    name: $scope.students[index].name,
+                    email: $scope.students[index].email,
+                    department: $scope.students[index].department,
+                    age: $scope.students[index].age,
+                    phone: $scope.students[index].phone,
+                    fees: $scope.students[index].fees
+                };
+                $scope.tab = "add";
+            };
+
+            // Delete
+            $scope.deleteStudent = function (index) {
+                $scope.students.splice(index, 1);
+            };
+
+            // Reset
+            $scope.resetForm = function () {
+                $scope.formData = {};
+                $scope.editIndex = -1;
+            };
+
+
+
+        });
+
+    </script>
+
+</body>
+</html>
